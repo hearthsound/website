@@ -1,0 +1,21 @@
+{
+  "name": "hearthsound-website",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/fetch-reference.mjs",
+    "dev": "astro dev",
+    "start": "astro dev",
+    "prebuild": "node scripts/fetch-reference.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.3.6",
+    "sharp": "^0.35.3",
+    "starlight-openapi": "^0.27.2"
+  }
+}

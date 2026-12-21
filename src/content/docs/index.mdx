@@ -1,0 +1,44 @@
+---
+title: Hearthsound
+description: Self-hostable music server that plays any catalog song on demand.
+template: splash
+hero:
+  tagline: A self-hostable music server that plays any catalog song on demand, with plugins and Subsonic clients.
+  actions:
+    - text: Install
+      link: /docs/install/
+      icon: right-arrow
+    - text: Plugins
+      link: /docs/plugins/
+      icon: open-book
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Quick start
+
+```sh
+docker run -p 4327:4327 \
+  -v hearthsound-data:/data \
+  -v hearthsound-storage:/storage \
+  ghcr.io/hearthsound/hearthsound:latest
+```
+
+<CardGrid>
+  <Card title="Install" icon="pencil">
+    Docker, Compose, packages, AUR, static binaries and Helm: see the [install guide](/docs/install/).
+  </Card>
+  <Card title="Plugins" icon="add-document">
+    Choose which outside services your server talks to: see [plugins](/docs/plugins/).
+  </Card>
+  <Card title="Subsonic clients" icon="document">
+    Connect any Subsonic or OpenSubsonic client: see [clients](/docs/clients/).
+  </Card>
+  <Card title="API" icon="open-book">
+    The [native API](/docs/api/) and the [Subsonic API](/docs/api/subsonic/).
+  </Card>
+</CardGrid>
+
+## Disclaimer
+
+Hearthsound is a music server and plugin host. It does not include, host, or distribute any music. Plugins connect Hearthsound to services and tools that you install and configure yourself. You are responsible for complying with the laws of your jurisdiction and the terms of the services you use. First-party plugins only integrate with openly distributed software (such as slskd, Lidarr, and yt-dlp) and never circumvent DRM.

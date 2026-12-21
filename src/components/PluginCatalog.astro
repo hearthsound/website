@@ -1,0 +1,35 @@
+---
+import index from '../generated/index.json';
+
+const plugins = [...(index.plugins ?? [])].sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Description</th>
+      <th>Newest version</th>
+      <th>Provides</th>
+      <th>Official</th>
+      <th>Homepage</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      plugins.map((plugin) => {
+        const newest = (plugin.versions ?? [])[0];
+        return (
+          <tr>
+            <td>{plugin.name}</td>
+            <td>{plugin.description}</td>
+            <td>{newest ? newest.version : ''}</td>
+            <td>{(plugin.provides ?? []).join(', ')}</td>
+            <td>{plugin.official ? 'yes' : 'no'}</td>
+            <td>{plugin.homepage ? <a href={plugin.homepage}>{plugin.homepage}</a> : ''}</td>
+          </tr>
+        );
+      })
+    }
+  </tbody>
+</table>

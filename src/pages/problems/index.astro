@@ -1,0 +1,25 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { problems } from '../../data/problems';
+
+const sorted = [...problems].sort((a, b) => a.code.localeCompare(b.code));
+---
+
+<StarlightPage frontmatter={{ title: 'Problem codes' }}>
+  <p>
+    The native API answers errors as RFC 9457 <code>application/problem+json</code> documents. Every
+    error carries a <code>code</code> member; these are the codes the server can return.
+  </p>
+  <ul>
+    {
+      sorted.map((problem) => (
+        <li>
+          <a href={`/problems/${problem.code}/`}>
+            <code>{problem.code}</code>
+          </a>{' '}
+          - {problem.title}
+        </li>
+      ))
+    }
+  </ul>
+</StarlightPage>

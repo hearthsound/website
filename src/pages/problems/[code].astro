@@ -1,0 +1,20 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { problems } from '../../data/problems';
+
+export function getStaticPaths() {
+  return problems.map((problem) => ({ params: { code: problem.code }, props: { problem } }));
+}
+
+const { problem } = Astro.props;
+---
+
+<StarlightPage frontmatter={{ title: problem.title, description: problem.description }}>
+  <p>
+    Code: <code>{problem.code}</code>
+  </p>
+  <p>{problem.description}</p>
+  <p>
+    <a href="/problems/">All problem codes</a>
+  </p>
+</StarlightPage>
