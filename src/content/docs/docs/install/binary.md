@@ -12,14 +12,17 @@ Every release attaches two statically linked tarballs to its GitHub releases pag
 
 The binaries are statically linked, so they run on any Linux distribution without shared-library dependencies. The release binaries embed the web client and the mandatory first-party plugins.
 
-## ffmpeg
+## ffmpeg and CA certificates
 
 Install ffmpeg on the system; it carries ffprobe, and the server uses both for probing, tagging, and transcoding.
+
+The server also needs the system's CA certificates (the `ca-certificates` package on most distributions) to reach plugin repositories over HTTPS. Without them it refuses to start with "No CA certificates were loaded from the system". Most installs have them already; minimal container images often do not.
 
 ## Run
 
 ```sh
 tar -xf hearthsound-x86_64-unknown-linux-musl.tar.xz
+cd hearthsound-x86_64-unknown-linux-musl
 ./hearthsound serve
 ```
 

@@ -3,7 +3,7 @@ title: Linux packages
 description: Install Hearthsound as a .deb or .rpm package with its systemd unit.
 ---
 
-Every release attaches a `.deb` and an `.rpm` to its GitHub releases page, for `amd64`/`x86_64` and `arm64`/`aarch64`. The package installs the `hearthsound` binary, a systemd unit, a `hearthsound` system user, and a default configuration. Both packages depend on ffmpeg.
+Every release attaches a `.deb` and an `.rpm` to its GitHub releases page, for `amd64`/`x86_64` and `arm64`/`aarch64`. The package installs the `hearthsound` binary, a systemd unit, a `hearthsound` system user, its data directory, and a default configuration. Both packages depend on ffmpeg and on the system's CA certificates (`ca-certificates`), which the server needs to reach plugin repositories.
 
 The asset names are `hearthsound_<version>-1_<arch>.deb` (for example `hearthsound_0.1.7-1_amd64.deb`) and `hearthsound-<version>-1.<arch>.rpm` (for example `hearthsound-0.1.7-1.x86_64.rpm`).
 
@@ -23,7 +23,7 @@ sudo dnf install ./hearthsound-0.1.7-1.x86_64.rpm
 
 The rpm requires `/usr/bin/ffmpeg` and `/usr/bin/ffprobe`, which resolve against either Fedora's `ffmpeg-free` or RPM Fusion's `ffmpeg`.
 
-Installation creates the `hearthsound` system user through sysusers, but it does not enable or start the service. Enable it:
+Installation creates the `hearthsound` system user through sysusers and its data directory `/var/lib/hearthsound` through tmpfiles.d, but it does not enable or start the service. Enable it:
 
 ```sh
 sudo systemctl enable --now hearthsound
@@ -36,9 +36,10 @@ Then follow the [first-run](/docs/install/first-run/) steps.
 | Path | Contents |
 |---|---|
 | `/usr/bin/hearthsound` | the server binary |
-| `/lib/systemd/system/hearthsound.service` (Debian) or `/usr/lib/systemd/system/hearthsound.service` (Fedora) | the systemd unit; `systemctl` finds it either way |
+| `/usr/lib/systemd/system/hearthsound.service` | the systemd unit |
 | `/etc/hearthsound/hearthsound.toml` | the configuration file (mode `0640`, group `hearthsound`) |
 | `/usr/lib/sysusers.d/hearthsound.conf` | the system-user declaration |
+| `/usr/lib/tmpfiles.d/hearthsound.conf` | creates `/var/lib/hearthsound` at install time |
 | `/var/lib/hearthsound` | the data directory (database, plugins, secret key, artwork, backups) and the managed storage tree, owned by `hearthsound:hearthsound` |
 
 The packaged configuration binds `0.0.0.0:4327`, keeps data and managed storage under `/var/lib/hearthsound`, and logs at `info`. Edit `/etc/hearthsound/hearthsound.toml` and restart the service to change it; the unit starts the server with `--config /etc/hearthsound/hearthsound.toml`. See [Configuration](/docs/configuration/) for the full list of settings.

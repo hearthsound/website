@@ -10,7 +10,7 @@ Two packages are published to the Arch User Repository:
 | `hearthsound-bin` | installs the prebuilt static binary from the GitHub release; no compiler needed |
 | `hearthsound` | builds the server from source with cargo |
 
-Both packages depend on ffmpeg, install the systemd unit and the default configuration at `/etc/hearthsound/hearthsound.toml`, and create the `hearthsound` system user through pacman's sysusers hook. Data and managed storage live under `/var/lib/hearthsound`.
+Both packages depend on ffmpeg and `ca-certificates`, install the systemd unit and the default configuration at `/etc/hearthsound/hearthsound.toml`, and create the `hearthsound` system user and its data directory `/var/lib/hearthsound` through pacman's sysusers and tmpfiles hooks. Data and managed storage live under `/var/lib/hearthsound`.
 
 ## Install
 
