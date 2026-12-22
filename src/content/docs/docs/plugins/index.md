@@ -21,7 +21,7 @@ Plugins provide one or more **layers**, the provider roles the server composes:
 | `lyrics` | Lyrics (arrives with a future release). |
 | `playlist-import` | Imports playlists from external services (arrives with a future release). |
 
-Some plugins export `account-link` as well, which lets you connect your own account of a scrobble or discovery service from the web client.
+Some plugins export `account-link` as well, which lets you connect your own account of a scrobble or discovery service from the web client. A discovery service can also generate playlists for you, refreshed on a schedule you choose; see [Connected services](/docs/plugins/connected-services/).
 
 A plugin can be instantiated several times: a **provider instance** is one configured copy of a plugin with its own slug, config, and (for acquisition plugins) host-level settings such as import roots and concurrency limits. Instances are assigned to layers in an order; the first instance of a layer is its primary, and the server falls through the rest when one fails, times out, or answers empty.
 

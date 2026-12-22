@@ -9,7 +9,7 @@ This page covers the plugin API (`hearthsound:plugin@0.5.0`), the manifest, the 
 
 ## The plugin API
 
-The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound v0.1.7 loads components built against `hearthsound:plugin@0.5.0` and `hearthsound:plugin@0.4.0` side by side. New plugins should target `0.5.0`, which adds:
+The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound 0.2.0 loads components built against `hearthsound:plugin@0.5.0` and `hearthsound:plugin@0.4.0` side by side. New plugins should target `0.5.0`, which adds:
 
 - `album-type`, `edition`, `track-count` and canonical `ids` on album references and albums, so a release can be told apart from other releases of the same album.
 - `catalog.lookup-album`, which answers the releases a provider holds for canonical ids (UPC, MusicBrainz release, MusicBrainz release group).
@@ -71,6 +71,8 @@ Every plugin ships a `manifest.json` with `manifestVersion` `1`. The server vali
 | `api` | yes | The WIT package version the component was built against, for example `hearthsound:plugin@0.5.0`. |
 | `provides` | yes | The provider layers the component implements: `catalog`, `metadata`, `artwork`, `acquisition`, `verification`, `scrobble`, `discovery`, `lyrics`, or `playlist-import`. Must match the component's exported interfaces exactly. |
 | `urlPatterns` | playlist-import only | URL patterns that route an import URL to this plugin. |
+| `minServerVersion` | no | The oldest Hearthsound server that can host this plugin version, as a semantic version such as `0.2.0`. An older server refuses the archive with "this plugin requires Hearthsound 0.2.0 or later", and skips this version when it reads the index. Required (at least `0.2.0`) when `generatedPlaylists` is present. |
+| `generatedPlaylists` | discovery only | Declares that the plugin generates playlists for linked users, and which refresh schedules users may choose. See [Generated playlists](#generated-playlists). |
 | `permissions` | yes | The host capabilities the plugin requests. Empty when it needs none. |
 | `config` | yes | Server- and user-scoped configuration schemas. |
 | `resources` | yes | Memory, call timeout, and instance pool ceilings. |
@@ -155,6 +157,27 @@ Saving a configuration runs the schema validation first, then calls the plugin's
 
 The server recycles stores between calls, so a plugin must keep no state in memory between calls. State that must survive a call goes through `host-kv`, or is encoded into the opaque tokens the plugin returns (`search-token`, `candidate-token`, `download-token`). Five traps within 10 minutes auto-disable the instance.
 
+### Generated playlists
+
+A discovery plugin whose `playlists` function returns playlists generated for a linked user (Daily Jams, Weekly Jams and the like) declares the `generatedPlaylists` section. The section is the capability: a discovery plugin without it is never asked for generated playlists, and its users get no schedule. It is valid only when `provides` contains `discovery`, and it needs `minServerVersion` `0.2.0` or later.
+
+```json
+"minServerVersion": "0.2.0",
+"generatedPlaylists": {
+  "frequencies": ["daily", "weekly"],
+  "default": "daily",
+  "timePrecision": "hour"
+}
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `frequencies` | all five | A non-empty subset of `hourly`, `daily`, `weekly`, `monthly`, `yearly`: the only frequencies a user may choose for this plugin. |
+| `default` | `daily` when allowed, else the first allowed in the order above | The frequency a link uses until its user chooses one. It must be one of `frequencies`. |
+| `timePrecision` | `hour` | `minute` lets users pick an exact time and runs hourly schedules on the hour. `hour` lets users pick only the hour; the server runs each schedule at a random minute within it, drawn when the schedule is saved, so many servers do not reach the service at the same instant. |
+
+Each user schedules the refresh of each linked instance (see [Connected services](/docs/plugins/connected-services/)); daily, weekly (Mondays), monthly (the 1st) and yearly (January 1) run at the chosen server-local time. Limit `frequencies` and keep `timePrecision` at `hour` when the service's API should not be polled often or on the hour. An upgrade that removes a frequency in use moves those schedules to the new `default`, keeping their time. `hsplugin check` validates the section.
+
 ## The WIT package
 
 The interface package lives in the SDK repository and is split into one file per interface:
@@ -208,7 +231,7 @@ A plugin that serves several layers composes several exports over `base` in its 
 - **`acquisition`**: a two-phase state machine. `get-capabilities` reports the granularities (`track`, `album`) and whether progressive download is offered; `start-search`/`poll-search`/`cancel-search` walk a search from running to complete candidates; `start-download`/`poll-download`/`cancel-download` walk a download from queued through running progress to complete output files or failed. Tokens are opaque strings; `cancel-download` is best effort.
 - **`verification`**: `verify` takes the expected track and a Chromaprint fingerprint the host computed from the file, and answers `match`, `mismatch`, or `unknown` with a confidence score from 0 to 1.
 - **`scrobble`**: `get-limits` reports the service's delivery limits (`max-batch`, `min-interval-ms`, whether feedback is supported); `now-playing`, `submit-listens`, and `send-feedback` deliver listens and love/hate feedback for one user.
-- **`discovery`**: `similar-tracks`, `similar-artists`, `artist-top-tracks`, `recommended-tracks`, and `playlists` (generated playlists with a stable reference so a refresh replaces one in place). Every function takes an optional `user-context`; an empty list means the service has nothing and the host asks the next instance.
+- **`discovery`**: `similar-tracks`, `similar-artists`, `artist-top-tracks`, `recommended-tracks`, and `playlists` (generated playlists with a stable reference so a refresh replaces one in place). Every function takes an optional `user-context`; an empty list means the service has nothing and the host asks the next instance. The host calls `playlists` only for a plugin whose manifest declares [`generatedPlaylists`](#generated-playlists), once when a user links the account and then on that user's schedule; after writing a playlist it acquires the tracks that are not stored yet on the user's behalf.
 - **`account-link`**: `get-link-method` reports whether linking happens through entered `config` or a `browser` flow; `verify-account` checks entered credentials and names the account; `begin-link`/`complete-link` run the browser flow. This is a capability of a scrobble or discovery plugin, not a layer.
 
 Every function that acts for a listener takes a `user-context`: the listener's user id and, when the user has configured the plugin, their decrypted user config as JSON.
@@ -323,7 +346,7 @@ The official index is built by CI in the [hearthsound/plugins](https://github.co
    tag_pattern = "v{version}"
    ```
 
-3. **CI does the rest.** The builder resolves the release matching the tag pattern, downloads the archive, computes its SHA-256 and size, reads its manifest for `provides`, `api`, and permissions, and writes the version entry into `index.json`. A release whose manifest API the index does not support is skipped, and a plugin with no compatible release fails the build. The generated index is signed with minisign, producing `index.json.minisig` next to it; the public key is committed as `public.minisign` and compiled into the server, so installs from the default index are verified before anything is accepted.
+3. **CI does the rest.** The builder resolves the release matching the tag pattern, downloads the archive, computes its SHA-256 and size, reads its manifest for `provides`, `api`, permissions and `minServerVersion`, and writes the version entry into `index.json`. A release whose manifest API the index does not support is skipped, and a plugin with no compatible release fails the build. A server skips every version whose `minServerVersion` is newer than itself, so it keeps installing and updating to the newest version it can host, and it ignores index fields it does not know. The generated index is signed with minisign, producing `index.json.minisig` next to it; the public key is committed as `public.minisign` and compiled into the server, so installs from the default index are verified before anything is accepted.
 
 The index is never hand-edited; adding a plugin is adding a file.
 

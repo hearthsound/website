@@ -55,6 +55,7 @@ export default defineConfig({
           items: [
             { label: 'Plugins and layers', slug: 'docs/plugins' },
             { label: 'Catalog', slug: 'docs/plugins/catalog' },
+            { label: 'Connected services', slug: 'docs/plugins/connected-services' },
             { label: 'Developing plugins', slug: 'docs/plugins/develop' },
           ],
         },
