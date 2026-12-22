@@ -5,13 +5,22 @@ description: Run Hearthsound with the slskd acquisition backend using the releas
 
 # Docker Compose
 
-This page runs the released stack: the published Hearthsound image plus slskd 0.26.1, the acquisition backend the slskd plugin talks to. The compose file below is `packaging/compose.yml` from the core repository. Copy it to a directory of its own and run `docker compose up -d` from there.
+This page runs the released stack: the published Hearthsound image plus slskd 0.26.1, the acquisition backend the slskd plugin talks to. The compose file below is `packaging/compose.yml` from the core repository. Copy it to a directory of its own, create the runtime directories it mounts (`mkdir -p data storage downloads slskd`), and run `docker compose up -d` from there. The image runs as uid 1000, and Docker creates a missing bind-mount directory as root, so create the four directories as your user; on a host where your account is not uid 1000, run `sudo chown -R 1000:1000 data storage downloads slskd` before starting.
 
 ```yaml
 # Release stack: the published Hearthsound image plus the slskd acquisition
 # backend it acquires through. Run it from this directory:
 #
 #   docker compose up -d
+#
+# Before the first start, create the runtime directories owned by the image's
+# service account (uid 1000): Docker creates a missing bind-mount directory as
+# root, which that account cannot write.
+#
+#   mkdir -p data storage downloads slskd
+#
+# If your user is not uid 1000, follow with
+# `sudo chown -R 1000:1000 data storage downloads slskd`.
 #
 # The image bakes its data and storage paths at /data and /storage, so no path
 # environment is set here; the volumes below mount the host directories at those
@@ -28,15 +37,27 @@ This page runs the released stack: the published Hearthsound image plus slskd 0.
 #     instance is configured with the key part after the last `;`. Use a
 #     Soulseek account no other client is signed in with: the server
 #     disconnects the older session when the same account logs in twice.
-#   - Sign in at http://localhost:5030 and set
-#     `transfers.download.destination.permissions.mode` to a mode with execute
-#     bits, for example `777`. The mode covers directories too, and without
-#     execute bits the plugin cannot traverse into the completed download tree.
-#     slskd's own configuration can only be edited from a signed-in web session,
-#     not with an API key.
-#   - Share at least one folder. The Soulseek network bans non-sharers, so a
+#   - After the first start, edit `./slskd/slskd.yml` (the file slskd writes
+#     into `./slskd`; remote configuration stays off, so the web UI cannot edit
+#     it) and set:
+#
+#         shares:
+#           directories:
+#             - /app/shared
+#
+#         transfers:
+#           download:
+#             destination:
+#               permissions:
+#                 mode: "777"
+#
+#     then run `docker compose restart slskd`. The mode covers directories too,
+#     and without execute bits the plugin cannot traverse into the completed
+#     download tree. Put at least one file under `./slskd/shared` (visible to
+#     slskd as `/app/shared`); the Soulseek network bans non-sharers, so a
 #     non-sharing slskd is starved of results.
-#   - Keep `transfers.download.slots` generous.
+#   - Keep `transfers.download.slots` generous (under `transfers.download` in
+#     the same file).
 #
 # Then install the slskd plugin from the index, register this stack's import
 # root, and assign the instance to the acquisition layer:
@@ -100,6 +121,7 @@ services:
     restart: unless-stopped
 ```
 
+
 The image bakes its data and storage paths, so no path environment is set in the file; the volumes mount the host directories at `/data` and `/storage`. `./data`, `./storage`, `./downloads`, and `./slskd` are runtime state next to the file. `MUSIC_DIR` overrides the default `./music` library mount; that mount stays read-only unless an account owns the folder and uses it as its save location.
 
 slskd must be version 0.26.0 or newer; the file pins 0.26.1 because the plugin needs the 0.26.0 batch download API and refuses to enable against anything older.
@@ -118,13 +140,13 @@ slskd's own configuration can only be edited from a signed-in web session, not w
 
     The API key must have slskd role `readwrite`: the plugin enqueues transfers and deletes finished ones, so a read-only key fails at download time. The plugin instance is configured with the key part after the last `;`. Use a Soulseek account no other client is signed in with: the server disconnects the older session when the same account logs in twice, and you should not run a second heavy client on the same account.
 
-2. Start the stack with `docker compose up -d` and sign in at <http://localhost:5030>.
+2. Start the stack with `docker compose up -d` (after creating the four directories above). The web UI at <http://localhost:5030> is optional and read-only for options while remote configuration is off.
 
-3. Set `transfers.download.destination.permissions.mode` to a mode with execute bits, for example `777`. The mode covers directories too, and without execute bits the plugin cannot traverse into the completed download tree.
+3. After the first start, edit `./slskd/slskd.yml` (the file slskd writes into `./slskd`; remote configuration stays off, so the web UI cannot edit it) and set `transfers.download.destination.permissions.mode` to a mode with execute bits, for example `"777"`, and `shares.directories` to a list holding `/app/shared`. Then run `docker compose restart slskd`. The mode covers directories too, and without execute bits the plugin cannot traverse into the completed download tree.
 
-4. Share at least one folder. The Soulseek network bans non-sharers (leecher groups), so a non-sharing slskd is starved of results.
+4. Share at least one folder, for example `/app/shared` after putting a file under `./slskd/shared` on the host. The Soulseek network bans non-sharers (leecher groups), so a non-sharing slskd is starved of results.
 
-5. Keep `transfers.download.slots` generous.
+5. Keep `transfers.download.slots` generous (under `transfers.download` in the same file).
 
 ## Wire Hearthsound to slskd
 
