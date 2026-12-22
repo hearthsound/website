@@ -3,8 +3,6 @@ title: Users and permissions
 description: Accounts, roles, permissions, quotas, and password rules in Hearthsound, and how to manage accounts from the admin UI, the API, or the CLI.
 ---
 
-# Users and permissions
-
 Every Hearthsound server has accounts. The first account, created through the [first-run wizard](/docs/install/first-run/) or the CLI, is an administrator; everyone else is a member unless an administrator makes them one.
 
 ## What an account holds

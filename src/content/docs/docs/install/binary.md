@@ -3,8 +3,6 @@ title: Static binaries
 description: Run Hearthsound from a statically linked musl tarball on any Linux.
 ---
 
-# Static binaries
-
 Every release attaches two statically linked tarballs to its GitHub releases page:
 
 | File | Architecture |

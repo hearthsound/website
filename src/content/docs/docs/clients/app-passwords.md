@@ -3,8 +3,6 @@ title: App passwords and API keys
 description: Why the Subsonic API needs app passwords or API keys instead of account passwords, and how to create and revoke both.
 ---
 
-# App passwords and API keys
-
 ## Why the account password is not enough
 
 Clients talk to the Subsonic API at `/rest` with one of three credentials:

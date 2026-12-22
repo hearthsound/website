@@ -3,8 +3,6 @@ title: AUR
 description: Install Hearthsound on Arch Linux from the AUR, from source or prebuilt.
 ---
 
-# AUR
-
 Two packages are published to the Arch User Repository:
 
 | Package | What it does |

@@ -3,8 +3,6 @@ title: Install
 description: Install Hearthsound with Docker, Docker Compose, a Linux package, AUR, a static binary, or Helm.
 ---
 
-# Install
-
 Hearthsound is a single self-contained binary: the SQLite database, the plugin host, the HTTP server, and the web client are all inside it. There is no external database, no message broker, and no sidecar process. Every channel below runs the same server; pick the one that fits your setup.
 
 | Channel | Best for |

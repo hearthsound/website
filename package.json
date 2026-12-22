@@ -9,6 +9,7 @@
     "start": "astro dev",
     "prebuild": "node scripts/fetch-reference.mjs",
     "build": "astro build",
+    "postbuild": "node scripts/check-headings.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

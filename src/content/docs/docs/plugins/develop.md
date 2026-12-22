@@ -3,8 +3,6 @@ title: Developing plugins
 description: "Build, test, and publish a Hearthsound plugin against the hearthsound:plugin@0.5.0 API."
 ---
 
-# Developing plugins
-
 A Hearthsound plugin is a WebAssembly component that implements one or more of the server's provider layers: catalog, metadata, artwork, acquisition, verification, scrobble, and discovery. Plugins are written in any language that compiles to a WebAssembly component, run sandboxed inside the server, and reach the outside world only through host imports that the server authorizes and rate-limits.
 
 This page covers the plugin API (`hearthsound:plugin@0.5.0`), the manifest, the WIT interfaces and host imports, the `hsplugin` command line tool, the official templates, and publishing to the official index. To install and configure plugins on a running server, see [Plugins](/docs/plugins/) and the [plugin catalog](/docs/plugins/catalog/).

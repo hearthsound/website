@@ -3,8 +3,6 @@ title: Plugins
 description: What Hearthsound plugins are, the provider layers they fill, how to install them from the plugin index, and how permissions and trust work.
 ---
 
-# Plugins
-
 A plugin is a WebAssembly component plus a manifest, distributed as a single `.hsplugin` file. Plugins are how Hearthsound reaches the outside world: searching catalogs, fetching metadata and artwork, acquiring music, scrobbling plays, and suggesting similar music. Everything a plugin does goes through host-mediated interfaces - logging, HTTP, key-value storage, config, and files - inside a sandbox. A plugin never gets raw network or filesystem access of its own; the host enforces exactly the permissions its manifest requests and you granted at install.
 
 ## Layers

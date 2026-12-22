@@ -3,8 +3,6 @@ title: Subsonic API
 description: Hearthsound's Subsonic and OpenSubsonic support at /rest, the advertised extensions, and the hearthsound=1 vendor extension.
 ---
 
-# Subsonic API
-
 Hearthsound implements the Subsonic REST API at `/rest`, based on protocol version **1.16.1** and marked as OpenSubsonic: every envelope carries `"type": "hearthsound"`, `"openSubsonic": true`, and the server version. Both JSON and XML are supported; the format defaults to XML, and a client selects JSON with `f=json` (or `f=jsonp`).
 
 ## Authentication

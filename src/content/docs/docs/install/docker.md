@@ -3,8 +3,6 @@ title: Docker
 description: Run Hearthsound as a container from GitHub Container Registry or Docker Hub.
 ---
 
-# Docker
-
 The container image carries the Hearthsound binary with its embedded web client and mandatory plugins, plus ffmpeg, and runs as a non-root user (uid/gid 1000). Images are published for linux/amd64 and linux/arm64 to two registries, with the same tags:
 
 - `ghcr.io/hearthsound/hearthsound`

@@ -1,11 +1,22 @@
 #!/usr/bin/env node
-// Downloads the runtime settings reference, the OpenAPI schema and the plugin
-// index into src/generated/, then writes the runtime settings page.
+// Prepares the generated content the site builds from.
 //
-// Set REFERENCE_DIR to copy the three files from a local directory instead of
-// downloading them (used for pre-release builds).
+// The runtime settings reference and the OpenAPI document are committed in the
+// core repository (crates/config/settings-reference.md and
+// crates/api-native/openapi.json), so every release tag carries its own. This
+// script resolves the latest release tag, reads both files from that tag, and
+// downloads the official plugin index, writing all three into src/generated/.
+// It then writes the runtime settings page.
+//
+// The OpenAPI descriptions come from Rust doc comments, whose sections are
+// top-level headings (`# Errors`); every heading in a description is moved down
+// two levels so the only top-level heading on a page is its title.
+//
+// Environment:
+//   HEARTHSOUND_REF   read the core files at this ref (a tag, branch or commit)
+//                     instead of the latest release tag.
+//   PLUGIN_INDEX_URL  read the plugin index from this address instead.
 
-import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,18 +32,18 @@ const settingsPage = path.join(
   'configuration',
   'settings.md',
 );
-const releases = 'https://github.com/hearthsound/hearthsound/releases/latest/download';
+const repository = 'hearthsound/hearthsound';
 const pluginIndexUrl =
   process.env.PLUGIN_INDEX_URL || 'https://plugins.hearthsound.app/v1/index.json';
-const referenceDir = process.env.REFERENCE_DIR;
 
-const files = [
-  { name: 'settings-reference.md', url: `${releases}/settings-reference.md` },
-  { name: 'openapi.json', url: `${releases}/openapi.json` },
-  { name: 'index.json', url: pluginIndexUrl },
-];
-
-async function fetchFile(name, url) {
+/**
+ * Downloads one file and returns its bytes.
+ *
+ * @param {string} url - the address to read; redirects are followed.
+ * @returns {Promise<Buffer>} the response body.
+ * @throws {Error} when the server answers anything but 200.
+ */
+async function fetchFile(url) {
   const response = await fetch(url, { redirect: 'follow' });
   if (response.status !== 200) {
     throw new Error(`GET ${url} answered ${response.status}`);
@@ -40,25 +51,96 @@ async function fetchFile(name, url) {
   return Buffer.from(await response.arrayBuffer());
 }
 
+/**
+ * Returns the tag of the latest release of the core repository.
+ *
+ * GitHub answers /releases/latest with a redirect to /releases/tag/<tag>, which
+ * needs no API token and has no API rate limit.
+ *
+ * @returns {Promise<string>} the tag, for example `v0.1.7`.
+ * @throws {Error} when the answer is not a redirect to a release tag.
+ */
+async function latestReleaseTag() {
+  const url = `https://github.com/${repository}/releases/latest`;
+  const response = await fetch(url, { redirect: 'manual' });
+  const location = response.headers.get('location') ?? '';
+  const match = location.match(/\/releases\/tag\/([^/?#]+)$/);
+  if (!match) {
+    throw new Error(`GET ${url} answered ${response.status} without a release tag`);
+  }
+  return decodeURIComponent(match[1]);
+}
+
+/**
+ * Moves every markdown heading in a description down two levels.
+ *
+ * Lines inside fenced code blocks are left alone, so a shell comment in an
+ * example is not mistaken for a heading.
+ *
+ * @param {string} text - one OpenAPI description.
+ * @returns {string} the description with no heading above level three.
+ */
+function demoteHeadings(text) {
+  let fenced = false;
+  return text
+    .split('\n')
+    .map((line) => {
+      if (/^\s*(```|~~~)/.test(line)) {
+        fenced = !fenced;
+        return line;
+      }
+      if (fenced) {
+        return line;
+      }
+      return line.replace(/^(#{1,6})(\s)/, (_, hashes, space) =>
+        `${'#'.repeat(Math.min(hashes.length + 2, 6))}${space}`,
+      );
+    })
+    .join('\n');
+}
+
+/**
+ * Applies {@link demoteHeadings} to every `description` in a JSON value.
+ *
+ * @param {unknown} value - the parsed OpenAPI document, or any part of it.
+ */
+function demoteDescriptions(value) {
+  if (Array.isArray(value)) {
+    value.forEach(demoteDescriptions);
+  } else if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) {
+      if (key === 'description' && typeof child === 'string') {
+        value[key] = demoteHeadings(child);
+      } else {
+        demoteDescriptions(child);
+      }
+    }
+  }
+}
+
 async function main() {
   await mkdir(generatedDir, { recursive: true });
-  for (const { name, url } of files) {
-    const dest = path.join(generatedDir, name);
-    let bytes;
-    if (referenceDir) {
-      const source = path.join(referenceDir, name);
-      if (!existsSync(source)) {
-        throw new Error(`REFERENCE_DIR is set but ${source} is missing`);
-      }
-      bytes = await readFile(source);
-    } else {
-      bytes = await fetchFile(name, url);
-    }
-    await writeFile(dest, bytes);
-    console.log(`fetch-reference: ${name}`);
-  }
 
-  const reference = await readFile(path.join(generatedDir, 'settings-reference.md'), 'utf8');
+  const ref = process.env.HEARTHSOUND_REF || (await latestReleaseTag());
+  const raw = `https://raw.githubusercontent.com/${repository}/${encodeURIComponent(ref)}`;
+  console.log(`fetch-reference: core files at ${ref}`);
+
+  const openapi = JSON.parse(
+    (await fetchFile(`${raw}/crates/api-native/openapi.json`)).toString('utf8'),
+  );
+  demoteDescriptions(openapi);
+  await writeFile(path.join(generatedDir, 'openapi.json'), `${JSON.stringify(openapi, null, 2)}\n`);
+  console.log('fetch-reference: src/generated/openapi.json');
+
+  const reference = (await fetchFile(`${raw}/crates/config/settings-reference.md`)).toString(
+    'utf8',
+  );
+  await writeFile(path.join(generatedDir, 'settings-reference.md'), reference);
+  console.log('fetch-reference: src/generated/settings-reference.md');
+
+  await writeFile(path.join(generatedDir, 'index.json'), await fetchFile(pluginIndexUrl));
+  console.log('fetch-reference: src/generated/index.json');
+
   const body = reference
     .split('\n')
     .filter((line) => !/^<!--.*-->\s*$/.test(line) && !/^# Runtime settings\s*$/.test(line))

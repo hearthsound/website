@@ -3,8 +3,6 @@ title: Subsonic clients
 description: Subsonic and OpenSubsonic clients known to work with Hearthsound, with the authentication each one needs.
 ---
 
-# Subsonic clients
-
 Hearthsound speaks the Subsonic API (OpenSubsonic base plus the `hearthsound` vendor extension) at `/rest`, so any Subsonic-compatible client can browse, search, rate, playlist, and stream your library. See the [Subsonic API](/docs/api/subsonic/) page for the protocol details, and [App passwords and API keys](/docs/clients/app-passwords/) for how to create the credential each client needs.
 
 Hearthsound also embeds its own [web client](/docs/install/first-run/), which adds the on-demand features (availability, acquisition progress) that a plain Subsonic client cannot show.

@@ -3,8 +3,6 @@ title: Configuration
 description: "Bootstrap configuration for Hearthsound: the config file and environment variables, key precedence, the secret key, and pinning runtime settings."
 ---
 
-# Configuration
-
 Hearthsound has two configuration layers:
 
 - **Bootstrap keys** describe where things live and how the process starts. They are read from the `hearthsound.toml` config file and from the environment before the database is open.

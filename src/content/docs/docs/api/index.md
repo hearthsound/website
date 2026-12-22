@@ -3,8 +3,6 @@ title: API overview
 description: "The two HTTP API surfaces of Hearthsound: the native JSON API at /api/v1 and the Subsonic API at /rest, plus authentication and health endpoints."
 ---
 
-# API
-
 Hearthsound serves four surfaces from one HTTP listener (port 4327 by default):
 
 | Surface | Path | Protocol | Audience |

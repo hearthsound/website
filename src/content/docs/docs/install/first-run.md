@@ -3,8 +3,6 @@ title: First run
 description: Create the first administrator, add a library folder, scan, and connect clients.
 ---
 
-# First run
-
 On a fresh install the database is empty. Hearthsound detects this on startup and guides you through creating the first administrator and the first library folder. This page applies to every install channel; see [Install](/docs/install/) for the choices.
 
 ## The setup link

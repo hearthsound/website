@@ -3,8 +3,6 @@ title: Docker Compose
 description: Run Hearthsound with the slskd acquisition backend using the released compose file.
 ---
 
-# Docker Compose
-
 This page runs the released stack: the published Hearthsound image plus slskd 0.26.1, the acquisition backend the slskd plugin talks to. The compose file below is `packaging/compose.yml` from the core repository. Copy it to a directory of its own, create the runtime directories it mounts (`mkdir -p data storage downloads slskd`), and run `docker compose up -d` from there. The image runs as uid 1000, and Docker creates a missing bind-mount directory as root, so create the four directories as your user; on a host where your account is not uid 1000, run `sudo chown -R 1000:1000 data storage downloads slskd` before starting.
 
 ```yaml
