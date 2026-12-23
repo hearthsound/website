@@ -40,6 +40,10 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Playback',
+          items: [{ label: 'Fast-start playback', slug: 'docs/playback' }],
+        },
+        {
           label: 'Administration',
           items: [{ label: 'Users', slug: 'docs/admin/users' }],
         },

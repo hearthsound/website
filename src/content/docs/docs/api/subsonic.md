@@ -97,6 +97,12 @@ All use standard Subsonic conventions (query parameters, the standard envelope, 
 | `hsGetRecommendedAlbums` | The albums of the caller's recommended tracks. |
 | `hsGetSimilarArtistAlbums` | Albums of artists similar to the caller's most recent play. |
 
+### Fast-start streaming
+
+When [fast-start playback](/docs/playback/) is enabled, a `/rest/stream` request for a song that is still downloading waits until its progressive fast-start file is playable and streams it while the lossless download runs. When the lossless file is ready and aligns with the fast-start file, the server switches the stream over at the aligned position. A client can ask to make the handoff itself with `hearthsound=1&hsHandoff=client`; the server then leaves the switch to the client, which requests the lossless stream at the offset it chose. The first-party web client uses this mode.
+
+While a fast-start file is playable, `hsGetAvailability` and `hsGetAcquisitions` entries carry `fastStart: true`, and the `acquisition.updated` event stream carries the same boolean.
+
 ### Denial reasons
 
 An acquisition refusal reuses Subsonic error 50 (not authorized) and adds one Hearthsound-only member to the error, present only with `hearthsound=1`: `hearthsoundReason`, either `quota-exceeded` (the caller's daily allowance is spent) or `permission-denied` (the caller lacks `can_acquire`). A standard client sees the plain error 50 and nothing else.

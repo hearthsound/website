@@ -1,19 +1,18 @@
 ---
 title: Developing plugins
-description: "Build, test, and publish a Hearthsound plugin against the hearthsound:plugin@0.5.0 API."
+description: "Build, test, and publish a Hearthsound plugin against the hearthsound:plugin@0.6.0 API."
 ---
 
 A Hearthsound plugin is a WebAssembly component that implements one or more of the server's provider layers: catalog, metadata, artwork, acquisition, verification, scrobble, and discovery. Plugins are written in any language that compiles to a WebAssembly component, run sandboxed inside the server, and reach the outside world only through host imports that the server authorizes and rate-limits.
 
-This page covers the plugin API (`hearthsound:plugin@0.5.0`), the manifest, the WIT interfaces and host imports, the `hsplugin` command line tool, the official templates, and publishing to the official index. To install and configure plugins on a running server, see [Plugins](/docs/plugins/) and the [plugin catalog](/docs/plugins/catalog/).
+This page covers the plugin API (`hearthsound:plugin@0.6.0`), the manifest, the WIT interfaces and host imports, the `hsplugin` command line tool, the official templates, and publishing to the official index. To install and configure plugins on a running server, see [Plugins](/docs/plugins/) and the [plugin catalog](/docs/plugins/catalog/).
 
 ## The plugin API
 
-The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound 0.2.0 loads components built against `hearthsound:plugin@0.5.0` and `hearthsound:plugin@0.4.0` side by side. New plugins should target `0.5.0`, which adds:
+The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound 0.3.0 loads components built against `hearthsound:plugin@0.6.0`, `hearthsound:plugin@0.5.0` and `hearthsound:plugin@0.4.0` side by side. New plugins should target `0.6.0`, which adds:
 
-- `album-type`, `edition`, `track-count` and canonical `ids` on album references and albums, so a release can be told apart from other releases of the same album.
-- `catalog.lookup-album`, which answers the releases a provider holds for canonical ids (UPC, MusicBrainz release, MusicBrainz release group).
-- Per-host `rateLimit` entries in `permissions.http.hosts`, so one instance can serve a service that allows one request per second beside an API that tolerates more.
+- `progress.progressive-file` on a running download: the staging-relative file an acquisition plugin is still writing, when it is already playable from its start. The server uses it for [fast-start playback](/docs/playback/), starting a progressive stream while the lossless download continues.
+- The 0.5.0 additions: `album-type`, `edition`, `track-count` and canonical `ids` on album references and albums, `catalog.lookup-album`, and per-host `rateLimit` entries in `permissions.http.hosts`.
 
 The server checks the API version at install: a component whose imports or exports disagree with the API its manifest names is rejected with an explicit error, and a component built against an API older than 0.4.0 is rejected naming the versions the server supports.
 
@@ -40,7 +39,7 @@ hearthsound layers set catalog myplugin
 
 ## Templates
 
-Five official templates target `hearthsound:plugin@0.5.0`. Each is a minimal catalog plugin ("Hello catalog") that answers every search with a greeting, so it shows the full path from manifest to component without any real service behind it:
+Five official templates target `hearthsound:plugin@0.6.0`. Each is a minimal catalog plugin ("Hello catalog") that answers every search with a greeting, so it shows the full path from manifest to component without any real service behind it:
 
 | Language | Repository | Build toolchain |
 |---|---|---|
@@ -68,7 +67,7 @@ Every plugin ships a `manifest.json` with `manifestVersion` `1`. The server vali
 | `authors` | no | Attribution. |
 | `license` | no | SPDX license expression. |
 | `homepage` | yes | Project URL. |
-| `api` | yes | The WIT package version the component was built against, for example `hearthsound:plugin@0.5.0`. |
+| `api` | yes | The WIT package version the component was built against, for example `hearthsound:plugin@0.6.0`. |
 | `provides` | yes | The provider layers the component implements: `catalog`, `metadata`, `artwork`, `acquisition`, `verification`, `scrobble`, `discovery`, `lyrics`, or `playlist-import`. Must match the component's exported interfaces exactly. |
 | `urlPatterns` | playlist-import only | URL patterns that route an import URL to this plugin. |
 | `minServerVersion` | no | The oldest Hearthsound server that can host this plugin version, as a semantic version such as `0.2.0`. An older server refuses the archive with "this plugin requires Hearthsound 0.2.0 or later", and skips this version when it reads the index. Required (at least `0.2.0`) when `generatedPlaylists` is present. |
@@ -91,7 +90,7 @@ A complete example:
   "authors": ["Example"],
   "license": "MIT OR Apache-2.0",
   "homepage": "https://example.com/my-catalog",
-  "api": "hearthsound:plugin@0.5.0",
+  "api": "hearthsound:plugin@0.6.0",
   "provides": ["catalog"],
   "permissions": {
     "http": {
@@ -228,7 +227,7 @@ A plugin that serves several layers composes several exports over `base` in its 
 - **`catalog`**: `search` (text, kinds, limit, offset), `get-track`, `get-album`, `get-artist`, `artist-albums`, `artist-top-tracks`, `lookup-isrc`, and `lookup-album` (added in 0.5.0), which answers the releases a provider holds for canonical ids.
 - **`metadata`**: `resolve-recording` matches a hint (title, artists, album, duration, ISRC) against candidate recordings with scores; `get-release` fetches a full album by ids; `get-artist-info` enriches an artist.
 - **`artwork`**: `find-artwork` returns images for a track, album, or artist subject; a playlist subject returns an empty list.
-- **`acquisition`**: a two-phase state machine. `get-capabilities` reports the granularities (`track`, `album`) and whether progressive download is offered; `start-search`/`poll-search`/`cancel-search` walk a search from running to complete candidates; `start-download`/`poll-download`/`cancel-download` walk a download from queued through running progress to complete output files or failed. Tokens are opaque strings; `cancel-download` is best effort.
+- **`acquisition`**: a two-phase state machine. `get-capabilities` reports the granularities (`track`, `album`) and whether progressive download is offered; `start-search`/`poll-search`/`cancel-search` walk a search from running to complete candidates; `start-download`/`poll-download`/`cancel-download` walk a download from queued through running progress to complete output files or failed. A running progress may carry `progressive-file`, the staging-relative file being written that is already playable from its start, so the server can start [fast-start playback](/docs/playback/). Tokens are opaque strings; `cancel-download` is best effort.
 - **`verification`**: `verify` takes the expected track and a Chromaprint fingerprint the host computed from the file, and answers `match`, `mismatch`, or `unknown` with a confidence score from 0 to 1.
 - **`scrobble`**: `get-limits` reports the service's delivery limits (`max-batch`, `min-interval-ms`, whether feedback is supported); `now-playing`, `submit-listens`, and `send-feedback` deliver listens and love/hate feedback for one user.
 - **`discovery`**: `similar-tracks`, `similar-artists`, `artist-top-tracks`, `recommended-tracks`, and `playlists` (generated playlists with a stable reference so a refresh replaces one in place). Every function takes an optional `user-context`; an empty list means the service has nothing and the host asks the next instance. The host calls `playlists` only for a plugin whose manifest declares [`generatedPlaylists`](#generated-playlists), once when a user links the account and then on that user's schedule; after writing a playlist it acquires the tracks that are not stored yet on the user's behalf.
@@ -270,7 +269,7 @@ An upgrade is compared with the installed grant item by item. A widening change 
 `hsplugin` creates, builds, checks, packages, runs, and tests plugins. Install it from the SDK repository:
 
 ```console
-cargo install --locked --git https://github.com/hearthsound/plugin-sdk --tag v0.5.0 hearthsound-plugin-cli
+cargo install --locked --git https://github.com/hearthsound/plugin-sdk --tag v0.6.0 hearthsound-plugin-cli
 ```
 
 Every command takes `--manifest <PATH>` (default `manifest.json`). Commands that read the component take `--wasm <PATH>`; without it they use the release build output (`build/plugin.wasm` for non-Rust projects, the cargo output under `target/wasm32-wasip2/release/` for Rust). A failing command prints `error: <message>` and exits 1.
