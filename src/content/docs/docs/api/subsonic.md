@@ -98,11 +98,11 @@ All use standard Subsonic conventions (query parameters, the standard envelope, 
 | `hsGetRecommendedAlbums` | The albums of the caller's recommended tracks. |
 | `hsGetSimilarArtistAlbums` | Albums of artists similar to the caller's most recent play. |
 
-### Fast-start streaming
+### Growing streams
 
-When [fast-start playback](/docs/playback/) is enabled, a `/rest/stream` request for a song that is still downloading waits until its progressive fast-start file is playable and streams it while the lossless download runs. When the lossless file is ready and aligns with the fast-start file, the server switches the stream over at the aligned position. A client can ask to make the handoff itself with `hearthsound=1&hsHandoff=client`; the server then leaves the switch to the client, which requests the lossless stream at the offset it chose. The first-party web client uses this mode.
+A `/rest/stream` request for a song that is still downloading waits until a growing file is playable and streams it while the download runs. The growing file is the acquisition's own progressive download when its instance can stream while writing, else the fast-start file when [fast-start playback](/docs/playback/) is enabled. A fast-start stream switches to the lossless file server-side at the aligned position when it is ready; a client can ask to make the handoff itself with `hearthsound=1&hsHandoff=client`, and the server then leaves the switch to the client, which requests the lossless stream at the offset it chose. The first-party web client uses this mode. An acquisition's own progressive download has no handoff and ends when the download completes.
 
-While a fast-start file is playable, `hsGetAvailability` and `hsGetAcquisitions` entries carry `fastStart: true`, and the `acquisition.updated` event stream carries the same boolean.
+While the acquisition's own download is playable, `hsGetAvailability` and `hsGetAcquisitions` entries carry `progressive: true`, and the `acquisition.updated` event stream carries the same boolean. The `fastStart: true` flag and event field keep reporting a playable fast-start file.
 
 ### Denial reasons
 

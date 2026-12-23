@@ -41,7 +41,7 @@ export default defineConfig({
         },
         {
           label: 'Playback',
-          items: [{ label: 'Fast-start playback', slug: 'docs/playback' }],
+          items: [{ label: 'Play while downloading', slug: 'docs/playback' }],
         },
         {
           label: 'Administration',

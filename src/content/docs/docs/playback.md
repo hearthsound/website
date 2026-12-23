@@ -1,9 +1,11 @@
 ---
-title: Fast-start playback
-description: Start playing a song from a progressive download, then switch to the lossless file when it is ready.
+title: Play while downloading
+description: Start playing a song from a growing download, then switch to the stored or lossless file when it is ready.
 ---
 
-When fast-start is on, a play request starts two downloads together: a fast-start on a progressive acquisition instance and the normal quality chain. The player can start from the fast-start file as soon as it is playable, without waiting for the lossless download, and the playback switches to the lossless file when it arrives.
+A song whose download comes from an instance that can stream while writing (an instance whose capabilities report `progressive: true`, such as yt-dlp) starts playing before its file stops growing. This needs no setting. The server serves the growing file to a held `/rest/stream` request, and the first-party web client plays it through Media Source Extensions: playback starts once enough bytes are on disk, the seek bar shows the audio received so far, and a seek beyond it waits until the stored file is ready. When the download completes the player moves to the stored file without reloading the song. Browsers without Media Source Extensions playback of MP3 fall back to a plain audio stream, which plays from the start without seeking beyond the received part. The current row in the queue shows the download percentage until the stored file is ready.
+
+When the quality-chain instance cannot stream while writing, fast-start can download a separate copy through a progressive instance. Fast-start is off by default; with it on, a play request starts two downloads together: a fast-start on the progressive instance and the normal quality chain. The player starts from the fast-start file as soon as it is playable and switches to the lossless file when it arrives. When the quality-chain download is itself progressive and already playable, fast-start stands down and does not download a second copy.
 
 ## Settings
 
@@ -43,9 +45,9 @@ Each source's search runs for at most `acquisition.search_timeout_secs` (60 seco
 
 ## Subsonic clients
 
-A `/rest/stream` request for a song that is still being acquired with fast-start enabled waits for the fast-start file and follows it, then switches to the lossless file server-side at the aligned position. A client that wants to perform the switch itself can add `hearthsound=1&hsHandoff=client` to the stream request: the server then serves the progressive stream and keeps it playing while the client requests the lossless stream at the offset it chooses. The first-party web client uses this mode.
+A `/rest/stream` request for a song that is still being acquired waits for a playable file. When the acquisition's own download is progressive, or fast-start is enabled, the stream starts from that growing file. A fast-start stream then switches to the lossless file server-side at the aligned position; the acquisition's own progressive stream simply ends when the download completes. A client that wants to perform the switch itself can add `hearthsound=1&hsHandoff=client` to the stream request: the server then serves the progressive stream and keeps it playing while the client requests the lossless stream at the offset it chooses. The first-party web client uses this mode.
 
-The availability and acquisition entries of the vendor extension carry `fastStart: true` while a progressive file is playable, and the `acquisition.updated` event carries the same flag.
+The availability and acquisition entries of the vendor extension carry `progressive: true` while the acquisition's own download is playable and growing, and `fastStart: true` while a fast-start file is playable. The `acquisition.updated` event carries the same flags.
 
 ## Plugins
 
