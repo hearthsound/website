@@ -15,8 +15,15 @@ Fast-start is off by default. Configure it from **Admin > Settings** or the CLI 
 | `acquisition.fast_start.instance` | `app.hearthsound.ytdlp` | Slug or plugin id of the progressive instance the fast start downloads through. |
 | `acquisition.fast_start.when` | `if_eta_exceeds` | `always` starts a fast-start download for every play; `if_eta_exceeds` starts one only when the lossless download is expected to take longer than `acquisition.fast_start.eta_threshold_secs`. |
 | `acquisition.fast_start.eta_threshold_secs` | `20` | Expected lossless wait, in seconds, above which `if_eta_exceeds` starts a fast start. |
+| `acquisition.fast_start.prewarm` | `true` | Find the fast-start source of the songs a listener sees before play is pressed (see below). Only takes effect while fast start is on. |
 
 The fast-start instance must be able to download progressively, such as the yt-dlp acquisition plugin. Other acquisition backends, including slskd, cannot serve a partial file and are skipped for fast start.
+
+## Prewarming
+
+Most of a fast start's wait is the search for the right video. With prewarming on, the web client tells the server which songs that are not stored yet are on screen: the first five of a search result, an album or artist page, or the upcoming queue, and any song row the pointer or keyboard focus reaches. The server searches for those songs in the background and keeps what it found for an hour, so pressing play on one of them goes straight to the download and starts in about a second. Nothing is downloaded until a song is played.
+
+Prewarm searches use the fast-start instance's concurrent searches but always leave one free for a song that is played, so the instance's **Concurrent searches** limit decides how many songs are prepared at once. With the default of two, songs are prepared one at a time; raising the limit (for example to six) prepares a whole page at once. Other Subsonic clients can ask for the same with the `hsPrewarm` vendor endpoint.
 
 ## What happens during playback
 
@@ -24,6 +31,10 @@ The fast-start instance must be able to download progressively, such as the yt-d
 - **Lossless handoff.** When the lossless file is imported, the server compares it with the fast-start file and measures their alignment. If the two files match confidently, the playback switches to the lossless file at the aligned position with a short crossfade. The web client crossfades its two audio streams itself when it receives `track.upgraded`; for other Subsonic clients the server performs the switch inside the held stream.
 - **Giving up cleanly.** If the lossless download is not expected to finish before the fast-start file ends, or its candidates fail, the fast-start file is kept and imported instead. The download slot is released for the next queued song.
 - **Uncertain alignment.** If the two files cannot be aligned confidently, no handoff is attempted and the progressive stream plays to its end.
+
+## When a song cannot be played
+
+If no source has the song, the message says where the server searched and how close the nearest result came, for example that a search found five videos but none of them had the song's length. The same explanation appears for an administrator in the acquisition's details.
 
 ## Subsonic clients
 

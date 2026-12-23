@@ -86,7 +86,8 @@ All use standard Subsonic conventions (query parameters, the standard envelope, 
 |---|---|
 | `hsGetAvailability` | Availability entries for track and album ids. |
 | `hsAcquire` | Start acquisitions (`priority` = `play`/`next`/`queue`/`background`; `retry` ignores a cooldown). |
-| `hsGetAcquisitions` | List acquisitions (`state` = `active`/`recent`/`all`). |
+| `hsGetAcquisitions` | List acquisitions (`state` = `active`/`recent`/`all`). A failed row carries `failureReason` and, when the server recorded what it tried, `failureDetail` in plain words. |
+| `hsPrewarm` | Find the fast-start source of up to five track ids before they are played (`prewarm.queued` counts the searches started); nothing is downloaded. Answers 0 while fast start or prewarming is off. |
 | `hsCancelAcquisition` | Cancel one; idempotent. |
 | `hsSetQueue` | Declare the current and upcoming queue so the server can prefetch. |
 | `hsSave` / `hsUnsave` | Add to or remove from the personal library (bulk). |

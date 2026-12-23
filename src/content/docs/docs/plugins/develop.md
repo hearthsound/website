@@ -9,7 +9,7 @@ This page covers the plugin API (`hearthsound:plugin@0.6.0`), the manifest, the 
 
 ## The plugin API
 
-The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound 0.3.0 loads components built against `hearthsound:plugin@0.6.0`, `hearthsound:plugin@0.5.0` and `hearthsound:plugin@0.4.0` side by side. New plugins should target `0.6.0`, which adds:
+The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound 0.3.1 loads components built against `hearthsound:plugin@0.6.0`, `hearthsound:plugin@0.5.0` and `hearthsound:plugin@0.4.0` side by side. New plugins should target `0.6.0`, which adds:
 
 - `progress.progressive-file` on a running download: the staging-relative file an acquisition plugin is still writing, when it is already playable from its start. The server uses it for [fast-start playback](/docs/playback/), starting a progressive stream while the lossless download continues.
 - The 0.5.0 additions: `album-type`, `edition`, `track-count` and canonical `ids` on album references and albums, `catalog.lookup-album`, and per-host `rateLimit` entries in `permissions.http.hosts`.
