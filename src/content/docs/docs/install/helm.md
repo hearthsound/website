@@ -3,7 +3,7 @@ title: Helm
 description: Install Hearthsound on Kubernetes with the official Helm chart.
 ---
 
-The `hearthsound` chart (chart version 0.5.0, `appVersion` 0.5.0) runs a single-replica deployment with `strategy: Recreate`: SQLite with one writer connection cannot be scaled horizontally. Two persistent volume claims (`data` and `storage`) back the two managed trees; scanned folders are added as extra mounts. Probes target `/healthz` and `/readyz`, and the container runs as a non-root user (uid/gid 1000).
+The `hearthsound` chart (chart version 0.6.0, `appVersion` 0.6.0) runs a single-replica deployment with `strategy: Recreate`: SQLite with one writer connection cannot be scaled horizontally. Two persistent volume claims (`data` and `storage`) back the two managed trees; scanned folders are added as extra mounts. Probes target `/healthz` and `/readyz`, and the container runs as a non-root user (uid/gid 1000).
 
 ## Install
 
@@ -45,7 +45,7 @@ Example `values.yaml`:
 
 ```yaml
 image:
-  tag: "0.5.0"
+  tag: "0.6.0"
 persistence:
   storage:
     size: 200Gi

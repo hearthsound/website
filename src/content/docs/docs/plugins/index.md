@@ -3,7 +3,7 @@ title: Plugins
 description: What Hearthsound plugins are, the provider layers they fill, how to install them from the plugin index, and how permissions and trust work.
 ---
 
-A plugin is a WebAssembly component plus a manifest, distributed as a single `.hsplugin` file. Plugins are how Hearthsound reaches the outside world: searching catalogs, fetching metadata and artwork, acquiring music, scrobbling plays, and suggesting similar music. Everything a plugin does goes through host-mediated interfaces - logging, HTTP, key-value storage, config, and files - inside a sandbox. A plugin never gets raw network or filesystem access of its own; the host enforces exactly the permissions its manifest requests and you granted at install.
+A plugin is a WebAssembly component plus a manifest, distributed as a single `.hsplugin` file. Plugins are how Hearthsound reaches the outside world: searching catalogs, fetching metadata and artwork, acquiring music, scrobbling plays, fetching lyrics, and suggesting similar music. Everything a plugin does goes through host-mediated interfaces - logging, HTTP, key-value storage, config, and files - inside a sandbox. A plugin never gets raw network or filesystem access of its own; the host enforces exactly the permissions its manifest requests and you granted at install.
 
 ## Layers
 
@@ -18,7 +18,7 @@ Plugins provide one or more **layers**, the provider roles the server composes:
 | `verification` | Fingerprints a downloaded file and compares it against the expected track. |
 | `scrobble` | Sends plays and now-playing reports to a service such as ListenBrainz or Last.fm. |
 | `discovery` | Recommendations, similar tracks and artists, and generated playlists. |
-| `lyrics` | Lyrics (arrives with a future release). |
+| `lyrics` | Synced and plain song lyrics from a lyrics service or a local database. |
 | `playlist-import` | Imports playlists from external services (arrives with a future release). |
 
 Some plugins export `account-link` as well, which lets you connect your own account of a scrobble or discovery service from the web client. A discovery service can also generate playlists for you, refreshed on a schedule you choose; see [Connected services](/docs/plugins/connected-services/).
@@ -32,8 +32,9 @@ Hearthsound ships with a set of bundled plugins:
 - **MusicBrainz** (`app.hearthsound.musicbrainz`) - catalog, metadata, and artwork. Mandatory: the server refuses to remove it.
 - **Deezer** (`app.hearthsound.deezer`) - catalog, no account needed.
 - **ListenBrainz** (`app.hearthsound.listenbrainz`) - scrobble and discovery.
+- **LRCLIB** (`app.hearthsound.lrclib`) - lyrics, no account needed.
 
-The first-run wizard preselects MusicBrainz, Deezer, and ListenBrainz. Other first-party plugins install from the index: slskd, Lidarr, and yt-dlp (acquisition), TheAudioDB (metadata and artwork), Last.fm (scrobble and discovery), and AcoustID (verification).
+The first-run wizard preselects MusicBrainz, Deezer, ListenBrainz, and LRCLIB. Other first-party plugins install from the index: slskd, Lidarr, and yt-dlp (acquisition), TheAudioDB (metadata and artwork), Last.fm (scrobble and discovery), and AcoustID (verification).
 
 ## Installing from the index
 

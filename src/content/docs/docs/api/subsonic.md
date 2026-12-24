@@ -26,6 +26,7 @@ The account password is refused unless the setting `subsonic.allow_account_passw
 | `hearthsound` | 1 |
 | `indexBasedQueue` | 1 |
 | `playbackReport` | 1 |
+| `songLyrics` | 1, 2 |
 | `topSongsByArtistId` | 1 |
 | `transcodeOffset` | 1 |
 | `transcoding` | 1 |
@@ -76,7 +77,7 @@ On any track (Child), album (AlbumID3), or artist (ArtistID3) object:
 | `quality` | object, optional | Tracks with a file: format, bitrate, sample rate, bit depth, lossless. |
 | `score` | number, optional | Search relevance from 0 to 1; on `search2`/`search3` results only. |
 
-Albums and artists carry no `acquisitionId` or `quality`; their availability aggregates their member tracks. Playlist objects gain `hearthsound: {temporary, expiresAt?, generatedBy?}`.
+Albums and artists carry no `acquisitionId` or `quality`; their availability aggregates their member tracks. Playlist objects gain `hearthsound: {temporary, expiresAt?, generatedBy?}`. Each `structuredLyrics` entry of `getLyricsBySongId` gains `hearthsound: {source, sourceKind}`, naming the sidecar file, `embedded tags` or the plugin instance that answered and whether it was a `sidecar`, `embedded` or `plugin` source.
 
 ### Vendor endpoints
 
@@ -107,6 +108,16 @@ While the acquisition's own download is playable, `hsGetAvailability` and `hsGet
 ### Denial reasons
 
 An acquisition refusal reuses Subsonic error 50 (not authorized) and adds one Hearthsound-only member to the error, present only with `hearthsound=1`: `hearthsoundReason`, either `quota-exceeded` (the caller's daily allowance is spent) or `permission-denied` (the caller lacks `can_acquire`). A standard client sees the plain error 50 and nothing else.
+
+## Lyrics
+
+`getLyricsBySongId` answers a track's lyrics as OpenSubsonic `structuredLyrics` (OpenSubsonic `songLyrics` versions 1 and 2):
+
+- `lyricsList.structuredLyrics` holds one entry per document the winning source offered. Each has `displayArtist` (when known), `displayTitle`, `lang` (an ISO 639 code, `und` when unknown), `offset` (only when non-zero), `synced`, and `line` (each line carries `start` in milliseconds when synced and its text as the element value). `enhanced=true` or `enhanced=1` adds `kind` (`main`, `translation`, `pronunciation`) and, for synced lines with word cues, `cueLine` with the cues' `start`, `byteStart`, `byteEnd` (inclusive byte offsets into the line text) and text. Without `enhanced`, only main documents are sent.
+- Sources are tried in order: a sidecar `.lrc` file beside the audio file, then lyrics embedded in the file's tags (ID3v2 `SYLT`/`USLT`, or `LYRICS`/`UNSYNCEDLYRICS` in Vorbis comments, MP4 and APE), then plugins assigned to the `lyrics` layer. The first source in that order with synced main lyrics wins; when none has synced lyrics, the first source with any lyrics wins. Instrumental marks count as no lyrics.
+- Results are cached per track and source. Each source is re-read when the sidecar or audio file changes, or when the plugin instance that answered changes; a track no lyrics instance knew is asked again after `lyrics.retry_after_hours`.
+
+The legacy `getLyrics` takes `title` and an optional `artist` and answers `lyrics` with the matching track's `artist` and `title` attributes and the lines joined by newlines, or an empty `lyrics` object when no track or no lyrics match.
 
 ## Scrobble, star, and rating semantics
 

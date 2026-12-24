@@ -79,7 +79,7 @@ name: hearthsound
 
 services:
   hearthsound:
-    image: ghcr.io/hearthsound/hearthsound:0.5.0
+    image: ghcr.io/hearthsound/hearthsound:0.6.0
     ports:
       - "4327:4327"
     volumes:

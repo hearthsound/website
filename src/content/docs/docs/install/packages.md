@@ -5,20 +5,20 @@ description: Install Hearthsound as a .deb or .rpm package with its systemd unit
 
 Every release attaches a `.deb` and an `.rpm` to its GitHub releases page, for `amd64`/`x86_64` and `arm64`/`aarch64`. The package installs the `hearthsound` binary, a systemd unit, a `hearthsound` system user, its data directory, and a default configuration. Both packages depend on ffmpeg and on the system's CA certificates (`ca-certificates`), which the server needs to reach plugin repositories.
 
-The asset names are `hearthsound_<version>-1_<arch>.deb` (for example `hearthsound_0.5.0-1_amd64.deb`) and `hearthsound-<version>-1.<arch>.rpm` (for example `hearthsound-0.5.0-1.x86_64.rpm`).
+The asset names are `hearthsound_<version>-1_<arch>.deb` (for example `hearthsound_0.6.0-1_amd64.deb`) and `hearthsound-<version>-1.<arch>.rpm` (for example `hearthsound-0.6.0-1.x86_64.rpm`).
 
 ## Install
 
 Debian and Ubuntu:
 
 ```sh
-sudo apt install ./hearthsound_0.5.0-1_amd64.deb
+sudo apt install ./hearthsound_0.6.0-1_amd64.deb
 ```
 
 Fedora and RHEL:
 
 ```sh
-sudo dnf install ./hearthsound-0.5.0-1.x86_64.rpm
+sudo dnf install ./hearthsound-0.6.0-1.x86_64.rpm
 ```
 
 The rpm requires `/usr/bin/ffmpeg` and `/usr/bin/ffprobe`, which resolve against either Fedora's `ffmpeg-free` or RPM Fusion's `ffmpeg`.

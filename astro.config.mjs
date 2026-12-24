@@ -44,6 +44,7 @@ export default defineConfig({
           items: [
             { label: 'Play while downloading', slug: 'docs/playback' },
             { label: 'Quality upgrades', slug: 'docs/upgrades' },
+            { label: 'Lyrics', slug: 'docs/lyrics' },
           ],
         },
         {
