@@ -41,7 +41,10 @@ export default defineConfig({
         },
         {
           label: 'Playback',
-          items: [{ label: 'Play while downloading', slug: 'docs/playback' }],
+          items: [
+            { label: 'Play while downloading', slug: 'docs/playback' },
+            { label: 'Quality upgrades', slug: 'docs/upgrades' },
+          ],
         },
         {
           label: 'Administration',

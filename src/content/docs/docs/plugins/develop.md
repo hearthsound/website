@@ -9,12 +9,12 @@ This page covers the plugin API (`hearthsound:plugin@0.6.0`), the manifest, the 
 
 ## The plugin API
 
-The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound 0.4.0 loads components built against `hearthsound:plugin@0.6.0`, `hearthsound:plugin@0.5.0` and `hearthsound:plugin@0.4.0` side by side. New plugins should target `0.6.0`, which adds:
+The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound 0.5.0 loads components built against `hearthsound:plugin@0.6.0`, `hearthsound:plugin@0.5.0` and `hearthsound:plugin@0.5.0` side by side. New plugins should target `0.6.0`, which adds:
 
 - `progress.progressive-file` on a running download: the staging-relative file an acquisition plugin is still writing, when it is already playable from its start. The server plays it while the download continues, in [play-while-downloading](/docs/playback/) and in fast-start playback.
 - The 0.5.0 additions: `album-type`, `edition`, `track-count` and canonical `ids` on album references and albums, `catalog.lookup-album`, and per-host `rateLimit` entries in `permissions.http.hosts`.
 
-The server checks the API version at install: a component whose imports or exports disagree with the API its manifest names is rejected with an explicit error, and a component built against an API older than 0.4.0 is rejected naming the versions the server supports.
+The server checks the API version at install: a component whose imports or exports disagree with the API its manifest names is rejected with an explicit error, and a component built against an API older than 0.5.0 is rejected naming the versions the server supports.
 
 ## Quick start
 
