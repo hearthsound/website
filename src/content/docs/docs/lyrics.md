@@ -3,7 +3,7 @@ title: Lyrics
 description: Synced and plain lyrics in Now Playing, where they come from, and the settings that control lyrics lookups.
 ---
 
-The web client's now-playing view shows a song's lyrics when the server has them. Synced lyrics follow playback and mark the line that is playing; plain lyrics are shown by verse without a highlight. The source is named under the lyrics, and the **Lyrics | Queue** switch appears so the right column can be returned to the queue. A song without lyrics shows the queue with no switch.
+The web client's now-playing view shows a song's lyrics when the server has them. Synced lyrics follow playback and mark the line that is playing; plain lyrics are shown by verse without a highlight. Synced lyrics glide to each new line; scroll or drag them to read ahead, and they return to the playing line when the next line starts. The source is named under the lyrics, and the **Lyrics | Queue** switch appears so the right column can be returned to the queue. A song without lyrics shows the queue with no switch.
 
 ## Where lyrics come from
 

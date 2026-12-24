@@ -14,11 +14,11 @@ Every release is tagged three ways:
 
 | Tag | Example | Tracks |
 |---|---|---|
-| `X.Y.Z` | `0.6.0` | one release; the safest choice for a long-running server |
+| `X.Y.Z` | `0.6.1` | one release; the safest choice for a long-running server |
 | `X.Y` | `0.3` | the newest patch release of that minor line |
 | `latest` | `latest` | the newest release |
 
-The `-ytdlp` variant carries the same three tags with the suffix, for example `0.6.0-ytdlp`, `0.3-ytdlp`, and `latest-ytdlp`. See [The -ytdlp variant](#the-ytdlp-variant) below.
+The `-ytdlp` variant carries the same three tags with the suffix, for example `0.6.1-ytdlp`, `0.3-ytdlp`, and `latest-ytdlp`. See [The -ytdlp variant](#the-ytdlp-variant) below.
 
 ## Quickstart
 
@@ -26,7 +26,7 @@ The `-ytdlp` variant carries the same three tags with the suffix, for example `0
 docker run -p 4327:4327 \
   -v hearthsound-data:/data \
   -v hearthsound-storage:/storage \
-  ghcr.io/hearthsound/hearthsound:0.6.0
+  ghcr.io/hearthsound/hearthsound:0.6.1
 ```
 
 On the first start the server logs a setup link (`docker logs <container>`); open it to create the first administrator account. See [First run](/docs/install/first-run/).
@@ -48,7 +48,7 @@ Named volumes, as in the quickstart, are the simplest. Bind mounts work too:
 docker run -p 4327:4327 \
   -v /srv/hearthsound/data:/data \
   -v /srv/hearthsound/storage:/storage \
-  ghcr.io/hearthsound/hearthsound:0.6.0
+  ghcr.io/hearthsound/hearthsound:0.6.1
 ```
 
 The server runs as uid/gid 1000, so make any bind-mounted directories writable by that uid (`chown -R 1000:1000 ...`).
@@ -63,7 +63,7 @@ If you would rather manage the key yourself, pass it as base64 of 32 random byte
 
 ## The -ytdlp variant
 
-The plain image does not carry yt-dlp. The `-ytdlp` variant, for example `ghcr.io/hearthsound/hearthsound:0.6.0-ytdlp`, adds python3, a yt-dlp 2026.12.12 virtual environment, and Deno 2.9.8, the JavaScript runtime that some site extractors need. Use it when an acquisition plugin fetches tracks with yt-dlp.
+The plain image does not carry yt-dlp. The `-ytdlp` variant, for example `ghcr.io/hearthsound/hearthsound:0.6.1-ytdlp`, adds python3, a yt-dlp 2026.12.12 virtual environment, and Deno 2.9.8, the JavaScript runtime that some site extractors need. Use it when an acquisition plugin fetches tracks with yt-dlp.
 
 After starting the variant, tell the server where the tool is. Docker's `ENV` instruction silently drops variable names that contain a hyphen, so the image cannot bake `HEARTHSOUND__TOOLS__YT-DLP__PATH`; yt-dlp is installed at `/opt/yt-dlp/bin/yt-dlp` with a `/usr/local/bin/yt-dlp` symlink. Set `tools.yt-dlp.path` to either path in the admin settings, or pass it at run time:
 
@@ -72,7 +72,7 @@ docker run -p 4327:4327 \
   -e HEARTHSOUND__TOOLS__YT-DLP__PATH=/opt/yt-dlp/bin/yt-dlp \
   -v hearthsound-data:/data \
   -v hearthsound-storage:/storage \
-  ghcr.io/hearthsound/hearthsound:0.6.0-ytdlp
+  ghcr.io/hearthsound/hearthsound:0.6.1-ytdlp
 ```
 
 The runtime environment accepts the hyphenated name; only the baked `ENV` drops it. While `tools.yt-dlp.path` is empty, every yt-dlp spawn answers `not-configured`.
