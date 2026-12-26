@@ -77,7 +77,7 @@ On any track (Child), album (AlbumID3), or artist (ArtistID3) object:
 | `quality` | object, optional | Tracks with a file: format, bitrate, sample rate, bit depth, lossless. |
 | `score` | number, optional | Search relevance from 0 to 1; on `search2`/`search3` results only. |
 
-Albums and artists carry no `acquisitionId` or `quality`; their availability aggregates their member tracks. Playlist objects gain `hearthsound: {temporary, expiresAt?, generatedBy?}`. Each `structuredLyrics` entry of `getLyricsBySongId` gains `hearthsound: {source, sourceKind}`, naming the sidecar file, `embedded tags` or the plugin instance that answered and whether it was a `sidecar`, `embedded` or `plugin` source.
+Albums and artists carry no `acquisitionId` or `quality`; their availability aggregates their member tracks. Playlist objects gain `hearthsound: {temporary, expiresAt?, generatedBy?, covers?}`: `covers` lists up to eight album or track ids in playlist order, letting a client draw the playlist's cover mosaic while `getCoverArt` for the playlist still answers the first entry's image. Each `structuredLyrics` entry of `getLyricsBySongId` gains `hearthsound: {source, sourceKind}`, naming the sidecar file, `embedded tags` or the plugin instance that answered and whether it was a `sidecar`, `embedded` or `plugin` source.
 
 ### Vendor endpoints
 
@@ -86,7 +86,7 @@ All use standard Subsonic conventions (query parameters, the standard envelope, 
 | Endpoint | What it does |
 |---|---|
 | `hsGetAvailability` | Availability entries for track and album ids. |
-| `hsAcquire` | Start acquisitions (`priority` = `play`/`next`/`queue`/`background`; `retry` ignores a cooldown). |
+| `hsAcquire` | Start acquisitions (`priority` = `play`/`next`/`queue`/`background`; `retry` ignores a cooldown, and a `play` ignores the cooldown of a failed look-ahead or prewarm attempt when fast start is enabled). |
 | `hsGetAcquisitions` | List acquisitions (`state` = `active`/`recent`/`all`). A failed row carries `failureReason` and, when the server recorded what it tried, `failureDetail` in plain words. |
 | `hsPrewarm` | Find the fast-start source of up to five track ids before they are played (`prewarm.queued` counts the searches started); nothing is downloaded. `scope` is `focus` (default: the listener points at the songs) or `list` (songs a list shows); `focus` requests are searched first, and a `list` request queues nothing unless the listener turned on `acquisition.fast_start.prewarm_lists`. Answers 0 while fast start or prewarming is off, and skips songs once the source's searches for the hour are used up. |
 | `hsCancelAcquisition` | Cancel one; idempotent. |
@@ -124,7 +124,7 @@ The legacy `getLyrics` takes `title` and an optional `artist` and answers `lyric
 | Action | Endpoint | Behavior |
 |---|---|---|
 | Now playing | `scrobble` with `submission=false` | Stored as a now-playing report; `getNowPlaying` lists it. |
-| Record a play | `scrobble` with `submission=true` | Records a play, unless the stream session delivered no audio. |
+| Record a play | `scrobble` with `submission=true` | Records a play, unless the stream session delivered no audio. Without `hearthsound=1`, the track's album is also recorded in Recently Played; with the flag the client records its own choice through the native endpoint. |
 | Like | `star` | Adds a like; for a remote item this also acquires it (`library.acquire_on_save`). |
 | Unlike | `unstar` | Removes the like. |
 | Dislike | `hsSetFeedback` with `value=dislike` | No standard endpoint exists; dislikes go to scrobbling services that support them. |

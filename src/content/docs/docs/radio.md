@@ -14,7 +14,21 @@ Assign more than one discovery plugin to the `discovery` layer to combine their 
 - **Genre:** start a genre station from a Recommended Stations card on Home. The station is seeded from the songs in that genre you played in the last `radio.recent_days` days; if you have no plays in it yet, the discovery plugin's genre top tracks seed it. Update the Last.fm and ListenBrainz plugins from the official index for the genre queries.
 - **Autoplay:** turn on **Autoplay** in the queue bar or under **Account > Radio**. When the queue ends, a station continues from the songs in the queue and never repeats a song already queued.
 
-The web client shows the station's title above the current song and links it back to the album, artist or playlist when the seed has a page. Upcoming station songs stay hidden in the queue until they play, while they are still computed, prefetched and prewarmed ahead of time. Pressing **Next** past the last loaded song shows a loading row until the next batch arrives. **Stop Radio** removes the upcoming station songs and leaves the current song playing.
+The web client shows the station's title above the current song and links it back to the album, artist or playlist when the seed has a page. The station's title in the queue stays on one line and ends with an ellipsis when it is longer than the panel. Upcoming station songs stay hidden in the queue until they play, while they are still computed, prefetched and prewarmed ahead of time. Pressing **Next** past the last loaded song shows a loading row until the next batch arrives.
+
+The **Autoplay** switch appears at the top of the queue only for a normal queue and for a queue that Autoplay is continuing. A station started from a song, artist, genre, album or playlist shows no Autoplay switch; starting other playback or letting the station end is how it ends. Turning Autoplay off while it is continuing a queue removes the upcoming station songs and ends that session; the current song keeps playing.
+
+## Playback recovery
+
+A song that fails for a temporary reason is retried automatically, with no press: a missing backend or unspecified failure is tried twice, and a timeout, failed candidates or failed verification is tried once. The failed look-ahead no longer blocks the song either: when `acquisition.fast_start.enabled` is on, a play ignores the cooldown left by a look-ahead or prewarm attempt and starts a fast-start download at once, and a failed play still sets the cooldown for six hours.
+
+A stream that fails mid-song falls back to MP3 at the position it reached and retries after half a second and then two seconds; the play count is still recorded once for the listen. When the retries run out, a song the queue moved to by itself is skipped silently while another song can follow, up to three in a row; a song the listener picked stays on screen with **Retry** and an error toast. The next song is prepared again as soon as the server reports it unavailable, so a retry does not wait for the 50-minute prewarm memory.
+
+## Recently Played
+
+Home's **Recently Played** shelf lists the albums, artists, playlists and stations the listener chose to play, newest first, up to 200 entries. A station card carries its radio badge and restarts that station; a playlist card draws its cover grid. A song a station serves never adds its album to Recently Played, and playing a playlist records the playlist rather than its songs' albums. Picking a song from a list that is not an album or playlist records that song's album. Plays still count for scrobbles, Most Played and Recommended Stations.
+
+Other Subsonic clients cannot name what they are playing, so a scrobble or playback report records the track's album in Recently Played. The native `GET` and `POST /api/v1/me/recently-played` endpoints serve the same list; see the [API overview](/docs/api/).
 
 ## Radio playback rules
 

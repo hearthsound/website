@@ -22,6 +22,7 @@ The native surface is the machine-facing control plane: authentication, personal
 - **Conventions:** camelCase JSON; every route lives under `/api/v1`.
 - **Errors:** RFC 9457 `application/problem+json` with a stable machine-readable `code` member, for example `not-found`, `invalid-request`, `conflict`, `quota-exceeded`, `rate-limited`. Clients should branch on `code`, never on the human-readable title. Each code has a page under `/problems/<code>/`.
 - **Pagination:** cursor-based: request `?limit=<n>&cursor=<opaque>`; the response carries `nextCursor`, absent on the last page.
+- **Recently Played:** `POST /api/v1/me/recently-played` records what the caller chose to play (`album`, `artist`, `playlist`, `track` or `station`, with `id` or `seed`), answering 204; `GET /api/v1/me/recently-played?limit=` answers the newest items, with album, artist, playlist or station details. A `track` records its album, a station or playlist song records no album, and the list keeps the newest 200 choices.
 
 ## Subsonic API (`/rest`)
 

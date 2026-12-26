@@ -9,7 +9,7 @@ This page covers the plugin API (`hearthsound:plugin@0.8.0`), the manifest, the 
 
 ## The plugin API
 
-The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound 0.7.1 loads components built against `hearthsound:plugin@0.8.0`, `0.7.0`, `0.6.0`, `0.5.0` and `0.4.0` side by side. New plugins should target `0.8.0`, which adds:
+The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound 0.7.2 loads components built against `hearthsound:plugin@0.8.0`, `0.7.0`, `0.6.0`, `0.5.0` and `0.4.0` side by side. New plugins should target `0.8.0`, which adds:
 
 - The `discovery` genre queries `genre-top-tracks` and `genre-top-artists`; the top tracks seed genre radio when the listener has no plays in that genre ([radio and autoplay](/docs/radio/)).
 - The 0.7.0 addition, the `lyrics` interface: `find-lyrics`, `lyrics-request`, `lyrics-document` and `lyrics-answer`; the `lyrics-provider` world; and the `hearthsound-plugin-lyrics` guest crate. A lyrics plugin answers synced LRC or plain text documents, or reports a track as instrumental.

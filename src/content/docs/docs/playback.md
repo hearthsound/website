@@ -30,6 +30,8 @@ A listener who wants whole pages prepared turns on **Prepare every song in a lis
 
 Every search counts against the instance's **Searches per hour** limit, found with **Searches at once** under the provider instance's **Advanced** fields (for example 120 searches an hour for yt-dlp). The song the pointer is on is prepared before any song from a list. Once the hour's searches are used up, preparation is skipped until the limit allows more; a song that is played never waits for the limit, and background downloads wait for it as before. Prewarm searches also always leave one of the instance's **Searches at once** free for a song that is played. Other Subsonic clients can ask for the same with the `hsPrewarm` vendor endpoint.
 
+A failed look-ahead or prewarm search does not hold a play: with fast start on, a play ignores the cooldown left by an attempt that was not itself a play and starts the fast-start download at once. A play that fails still sets the six-hour cooldown, and every later play waits for it. The web client also retries temporary acquisition and stream failures on its own; see [Radio and autoplay](/docs/radio/#playback-recovery).
+
 ## What happens during playback
 
 - **First playable file.** The player receives the progressive stream as soon as the fast-start file has enough bytes to be playable. In the web client the player starts the progressive stream immediately; in third-party Subsonic clients the server holds the pending `/rest/stream` request until then.
