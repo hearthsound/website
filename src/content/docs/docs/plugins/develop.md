@@ -1,17 +1,18 @@
 ---
 title: Developing plugins
-description: "Build, test, and publish a Hearthsound plugin against the hearthsound:plugin@0.7.0 API."
+description: "Build, test, and publish a Hearthsound plugin against the hearthsound:plugin@0.8.0 API."
 ---
 
 A Hearthsound plugin is a WebAssembly component that implements one or more of the server's provider layers: catalog, metadata, artwork, lyrics, acquisition, verification, scrobble, and discovery. Plugins are written in any language that compiles to a WebAssembly component, run sandboxed inside the server, and reach the outside world only through host imports that the server authorizes and rate-limits.
 
-This page covers the plugin API (`hearthsound:plugin@0.7.0`), the manifest, the WIT interfaces and host imports, the `hsplugin` command line tool, the official templates, and publishing to the official index. To install and configure plugins on a running server, see [Plugins](/docs/plugins/) and the [plugin catalog](/docs/plugins/catalog/).
+This page covers the plugin API (`hearthsound:plugin@0.8.0`), the manifest, the WIT interfaces and host imports, the `hsplugin` command line tool, the official templates, and publishing to the official index. To install and configure plugins on a running server, see [Plugins](/docs/plugins/) and the [plugin catalog](/docs/plugins/catalog/).
 
 ## The plugin API
 
-The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound 0.6.1 loads components built against `hearthsound:plugin@0.7.0`, `0.6.0`, `0.5.0` and `0.4.0` side by side. New plugins should target `0.7.0`, which adds:
+The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound 0.7.0 loads components built against `hearthsound:plugin@0.8.0`, `0.7.0`, `0.6.0`, `0.5.0` and `0.4.0` side by side. New plugins should target `0.8.0`, which adds:
 
-- The `lyrics` interface: `find-lyrics`, `lyrics-request`, `lyrics-document` and `lyrics-answer`; the `lyrics-provider` world; and the `hearthsound-plugin-lyrics` guest crate. A lyrics plugin answers synced LRC or plain text documents, or reports a track as instrumental.
+- The `discovery` genre queries `genre-top-tracks` and `genre-top-artists`, which genre radio uses to suggest songs and the artists they are based on ([radio and autoplay](/docs/radio/)).
+- The 0.7.0 addition, the `lyrics` interface: `find-lyrics`, `lyrics-request`, `lyrics-document` and `lyrics-answer`; the `lyrics-provider` world; and the `hearthsound-plugin-lyrics` guest crate. A lyrics plugin answers synced LRC or plain text documents, or reports a track as instrumental.
 - The 0.6.0 addition: `progress.progressive-file` on a running download, the staging-relative file an acquisition plugin is still writing when it is already playable from its start, which the server plays while the download continues ([play-while-downloading](/docs/playback/)).
 - The 0.5.0 additions: `album-type`, `edition`, `track-count` and canonical `ids` on album references and albums, `catalog.lookup-album`, and per-host `rateLimit` entries in `permissions.http.hosts`.
 
@@ -68,7 +69,7 @@ Every plugin ships a `manifest.json` with `manifestVersion` `1`. The server vali
 | `authors` | no | Attribution. |
 | `license` | no | SPDX license expression. |
 | `homepage` | yes | Project URL. |
-| `api` | yes | The WIT package version the component was built against, for example `hearthsound:plugin@0.7.0`. |
+| `api` | yes | The WIT package version the component was built against, for example `hearthsound:plugin@0.8.0`. |
 | `provides` | yes | The provider layers the component implements: `catalog`, `metadata`, `artwork`, `acquisition`, `verification`, `scrobble`, `discovery`, `lyrics`, or `playlist-import`. Must match the component's exported interfaces exactly. |
 | `urlPatterns` | playlist-import only | URL patterns that route an import URL to this plugin. |
 | `minServerVersion` | no | The oldest Hearthsound server that can host this plugin version, as a semantic version such as `0.2.0`. An older server refuses the archive with "this plugin requires Hearthsound 0.2.0 or later", and skips this version when it reads the index. Required (at least `0.2.0`) when `generatedPlaylists` is present. |
@@ -91,7 +92,7 @@ A complete example:
   "authors": ["Example"],
   "license": "MIT OR Apache-2.0",
   "homepage": "https://example.com/my-catalog",
-  "api": "hearthsound:plugin@0.7.0",
+  "api": "hearthsound:plugin@0.8.0",
   "provides": ["catalog"],
   "permissions": {
     "http": {
@@ -273,7 +274,7 @@ An upgrade is compared with the installed grant item by item. A widening change 
 `hsplugin` creates, builds, checks, packages, runs, and tests plugins. Install it from the SDK repository:
 
 ```console
-cargo install --locked --git https://github.com/hearthsound/plugin-sdk --tag v0.7.0 hearthsound-plugin-cli
+cargo install --locked --git https://github.com/hearthsound/plugin-sdk --tag v0.8.0 hearthsound-plugin-cli
 ```
 
 Every command takes `--manifest <PATH>` (default `manifest.json`). Commands that read the component take `--wasm <PATH>`; without it they use the release build output (`build/plugin.wasm` for non-Rust projects, the cargo output under `target/wasm32-wasip2/release/` for Rust). A failing command prints `error: <message>` and exits 1.
