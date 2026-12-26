@@ -30,11 +30,11 @@ A plugin can be instantiated several times: a **provider instance** is one confi
 Hearthsound ships with a set of bundled plugins:
 
 - **MusicBrainz** (`app.hearthsound.musicbrainz`) - catalog, metadata, and artwork. Mandatory: the server refuses to remove it.
-- **Deezer** (`app.hearthsound.deezer`) - catalog, no account needed.
+- **Deezer** (`app.hearthsound.deezer`) - catalog, artwork, and discovery, no account needed.
 - **ListenBrainz** (`app.hearthsound.listenbrainz`) - scrobble and discovery.
 - **LRCLIB** (`app.hearthsound.lrclib`) - lyrics, no account needed.
 
-The first-run wizard preselects MusicBrainz, Deezer, ListenBrainz, and LRCLIB. Other first-party plugins install from the index: slskd, Lidarr, and yt-dlp (acquisition), TheAudioDB (metadata and artwork), Last.fm (scrobble and discovery), and AcoustID (verification).
+The first-run wizard preselects MusicBrainz, Deezer, ListenBrainz, and LRCLIB. Other first-party plugins install from the index: slskd, Lidarr, and yt-dlp (acquisition), TheAudioDB (metadata and artwork), Last.fm (scrobble and discovery), YouTube Music (discovery), and AcoustID (verification). Deezer and ListenBrainz also answer song-similarity queries from the `discovery` layer.
 
 ## Installing from the index
 

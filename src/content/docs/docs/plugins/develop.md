@@ -9,9 +9,9 @@ This page covers the plugin API (`hearthsound:plugin@0.8.0`), the manifest, the 
 
 ## The plugin API
 
-The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound 0.7.0 loads components built against `hearthsound:plugin@0.8.0`, `0.7.0`, `0.6.0`, `0.5.0` and `0.4.0` side by side. New plugins should target `0.8.0`, which adds:
+The interface package is `hearthsound:plugin`, defined in the [plugin SDK repository](https://github.com/hearthsound/plugin-sdk) (MIT OR Apache-2.0). Hearthsound 0.7.1 loads components built against `hearthsound:plugin@0.8.0`, `0.7.0`, `0.6.0`, `0.5.0` and `0.4.0` side by side. New plugins should target `0.8.0`, which adds:
 
-- The `discovery` genre queries `genre-top-tracks` and `genre-top-artists`, which genre radio uses to suggest songs and the artists they are based on ([radio and autoplay](/docs/radio/)).
+- The `discovery` genre queries `genre-top-tracks` and `genre-top-artists`; the top tracks seed genre radio when the listener has no plays in that genre ([radio and autoplay](/docs/radio/)).
 - The 0.7.0 addition, the `lyrics` interface: `find-lyrics`, `lyrics-request`, `lyrics-document` and `lyrics-answer`; the `lyrics-provider` world; and the `hearthsound-plugin-lyrics` guest crate. A lyrics plugin answers synced LRC or plain text documents, or reports a track as instrumental.
 - The 0.6.0 addition: `progress.progressive-file` on a running download, the staging-relative file an acquisition plugin is still writing when it is already playable from its start, which the server plays while the download continues ([play-while-downloading](/docs/playback/)).
 - The 0.5.0 additions: `album-type`, `edition`, `track-count` and canonical `ids` on album references and albums, `catalog.lookup-album`, and per-host `rateLimit` entries in `permissions.http.hosts`.
@@ -223,7 +223,7 @@ world discovery-provider { include base; export discovery; }
 world account-link-provider { include base; export account-link; }
 ```
 
-A plugin that serves several layers composes several exports over `base` in its own world. The Rust SDK provides one export macro per layer and combined macros for multi-layer plugins (`export_catalog_provider!`, `export_metadata_artwork_provider!`, `export_scrobble_discovery_link_provider!`, and so on), so one component can serve both layers.
+A plugin that serves several layers composes several exports over `base` in its own world. The Rust SDK provides one export macro per layer and combined macros for multi-layer plugins (`export_catalog_provider!`, `export_metadata_artwork_provider!`, `export_scrobble_discovery_link_provider!`, and so on), so one component can serve both layers. It also provides the `hearthsound-plugin-discovery` guest crate for discovery-only plugins and `hearthsound-plugin-catalog-artwork-discovery` for plugins serving catalog, artwork and discovery together.
 
 ### Interfaces
 
@@ -274,7 +274,7 @@ An upgrade is compared with the installed grant item by item. A widening change 
 `hsplugin` creates, builds, checks, packages, runs, and tests plugins. Install it from the SDK repository:
 
 ```console
-cargo install --locked --git https://github.com/hearthsound/plugin-sdk --tag v0.8.0 hearthsound-plugin-cli
+cargo install --locked --git https://github.com/hearthsound/plugin-sdk --tag v0.8.1 hearthsound-plugin-cli
 ```
 
 Every command takes `--manifest <PATH>` (default `manifest.json`). Commands that read the component take `--wasm <PATH>`; without it they use the release build output (`build/plugin.wasm` for non-Rust projects, the cargo output under `target/wasm32-wasip2/release/` for Rust). A failing command prints `error: <message>` and exits 1.
